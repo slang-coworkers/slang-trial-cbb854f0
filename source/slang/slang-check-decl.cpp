@@ -11665,6 +11665,11 @@ bool SemanticsVisitor::checkInterfaceConformance(
             continue;
         if (as<InterfaceDefaultImplDecl>(requiredMemberDecl.getDecl()))
             continue;
+        // An empty declaration (`;`) is allowed in an interface body, but it names
+        // nothing, so it can't be a requirement — IR lowering agrees, via
+        // `shouldDeclBeTreatedAsInterfaceRequirement`.
+        if (as<EmptyDecl>(requiredMemberDecl.getDecl()))
+            continue;
         ensureDecl(requiredMemberDecl, DeclCheckState::ReadyForReference);
         auto requiredMemberDeclRef = m_astBuilder->getLookupDeclRef(
             subTypeConformsToSuperInterfaceWitness,
